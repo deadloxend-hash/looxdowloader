@@ -9,7 +9,7 @@ const sitemap = readFileSync('sitemap.xml', 'utf8');
 const publicUrls = [...sitemap.matchAll(/<loc>(https:\/\/looxmediagrab\.com\/[^<]*)<\/loc>/g)].map(m => m[1]);
 if (!publicUrls.length) throw Error('No public sitemap URLs to submit');
 const api = 'https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY + '/commits/' + process.env.DEPLOY_SHA;
-const all = process.env.FORCE_ALL === 'true' || process.env.RUN_EVENT === 'push';
+const all = process.env.FORCE_ALL === 'true';
 let urls = [];
 if (all) {
   urls = publicUrls;
@@ -19,7 +19,7 @@ if (all) {
   const commit = await resp.json();
   const changed = (commit.files || []).map(f=>f.filename);
   // Initial install: after the key is published, notify about the sitemap once.
-  if (changed.includes(key + '.txt')) {
+  if (changed.includes(key + '.txt') || changed.includes('sitemap.xml')) {
     urls = publicUrls;
   } else {
     const paths = changed.filter(p => !p.includes('/') && p.endsWith('.html') && p !== '404.html' && p !== 'admin.html');
