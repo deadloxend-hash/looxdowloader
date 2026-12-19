@@ -9,7 +9,7 @@ const sitemap = readFileSync('sitemap.xml', 'utf8');
 const publicUrls = [...sitemap.matchAll(/<loc>(https:\/\/looxmediagrab\.com\/[^<]*)<\/loc>/g)].map(m => m[1]);
 if (!publicUrls.length) throw Error('No public sitemap URLs to submit');
 const api = 'https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY + '/commits/' + process.env.DEPLOY_SHA;
-const all = process.env.FORCE_ALL === 'true';
+const all = process.env.FORCE_ALL === 'true' || process.env.RUN_EVENT === 'push';
 let urls = [];
 if (all) {
   urls = publicUrls;
